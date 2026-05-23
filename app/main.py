@@ -1,6 +1,11 @@
+import logging
 from fastapi import FastAPI
 
 from app.api.router import api_router
+
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
 
 
 app = FastAPI(

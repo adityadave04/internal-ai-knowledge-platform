@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter
 from fastapi import Depends
 from fastapi import Query
@@ -35,15 +36,22 @@ async def search_documents(
 
     # Extract chunk contents for LLM formatting
     chunks = [r.get("content") for r in results]
+    logging.info(f"Found {len(chunks)} chunks for query: '{query}'")
 
     answer = None
 
     if format_answer and chunks:
+        logging.info("Formatting answer with AIGateway...")
         try:
             answer = await AIGateway.generate_answer(query, chunks)
+            logging.info(f"AIGateway generated answer: {answer[:100]}...")
         except Exception as e:
             # LLM failure shouldn't break search; include error info
-            answer = f"LLM formatting failed: {e}"
+            logging.error(f"AIGateway failed: {e}", exc_info=True)
+            answer = (
+            "Formatted AI response unavailable currently. "
+            "Returning top semantic matches instead."
+        )
 
     return {
         "query": query,
